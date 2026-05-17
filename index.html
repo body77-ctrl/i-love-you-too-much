@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You 💕</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink-deep: #c2185b;
+    --pink-mid: #e91e8c;
+    --pink-soft: #f48fb1;
+    --pink-light: #fce4ec;
+    --pink-pale: #fff0f5;
+    --gold: #f5c842;
+    --gold-light: #ffe082;
+    --white: #fff8fc;
+    --text-dark: #4a1033;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 25%, #fce4ec 50%, #f48fb1 75%, #fce4ec 100%);
+    background-size: 400% 400%;
+    animation: bgShift 8s ease infinite;
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  @keyframes bgShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  /* Floating petals */
+  .petal {
+    position: fixed;
+    width: 18px;
+    height: 22px;
+    background: radial-gradient(ellipse at 40% 30%, #ffb7d5, #e91e8c88);
+    border-radius: 50% 0 50% 0;
+    animation: fall linear infinite;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.7;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(-60px) rotate(0deg) translateX(0); opacity: 0; }
+    10% { opacity: 0.7; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(110vh) rotate(360deg) translateX(60px); opacity: 0; }
+  }
+
+  /* Sparkling hearts */
+  .heart-float {
+    position: fixed;
+    font-size: 1.3rem;
+    animation: heartRise linear infinite;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+  }
+
+  @keyframes heartRise {
+    0% { transform: translateY(110vh) scale(0.5); opacity: 0; }
+    20% { opacity: 0.8; }
+    80% { opacity: 0.6; }
+    100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+  }
+
+  /* Main container */
+  .scene {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+  }
+
+  /* Card */
+  .card {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(18px);
+    border: 1.5px solid rgba(233, 30, 140, 0.25);
+    border-radius: 32px;
+    padding: 52px 44px 44px;
+    max-width: 560px;
+    width: 100%;
+    box-shadow:
+      0 8px 60px rgba(194, 24, 91, 0.18),
+      0 2px 20px rgba(194, 24, 91, 0.1),
+      inset 0 1px 0 rgba(255,255,255,0.9);
+    position: relative;
+    overflow: hidden;
+    animation: cardIn 0.9s cubic-bezier(.23,1.2,.32,1) both;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(50px) scale(0.93); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, #f48fb155 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  /* Rose decoration */
+  .roses-top {
+    text-align: center;
+    font-size: 2.4rem;
+    letter-spacing: 6px;
+    margin-bottom: 10px;
+    animation: rockRoses 3s ease-in-out infinite;
+  }
+
+  @keyframes rockRoses {
+    0%, 100% { transform: rotate(-4deg); }
+    50%  { transform: rotate(4deg); }
+  }
+
+  /* Progress dots */
+  .progress {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #f48fb1;
+    transition: all 0.4s ease;
+    border: 2px solid #e91e8c44;
+  }
+
+  .dot.active {
+    background: #c2185b;
+    transform: scale(1.35);
+    box-shadow: 0 0 10px #e91e8c88;
+  }
+
+  .dot.done {
+    background: #e91e8c;
+  }
+
+  /* Question */
+  .question-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.82rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #e91e8c;
+    margin-bottom: 14px;
+    font-weight: 300;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.72rem;
+    color: #4a1033;
+    line-height: 1.45;
+    margin-bottom: 36px;
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  /* Answer button */
+  .answer-btn {
+    display: block;
+    width: 100%;
+    padding: 18px 28px;
+    background: linear-gradient(135deg, #e91e8c, #c2185b);
+    color: white;
+    border: none;
+    border-radius: 60px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    letter-spacing: 1px;
+    font-style: italic;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.18s, box-shadow 0.18s;
+    box-shadow: 0 6px 28px rgba(194, 24, 91, 0.38), 0 2px 8px rgba(194, 24, 91, 0.18);
+    margin-bottom: 12px;
+  }
+
+  .answer-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: -100%;
+    width: 100%; height: 200%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+    transform: translateY(-50%) skewX(-20deg);
+    transition: left 0.5s;
+  }
+
+  .answer-btn:hover::before { left: 200%; }
+
+  .answer-btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 12px 36px rgba(194, 24, 91, 0.45), 0 4px 12px rgba(194, 24, 91, 0.22);
+  }
+
+  .answer-btn:active { transform: scale(0.97); }
+
+  .btn-icon { margin-right: 8px; }
+
+  /* Page transition overlay */
+  .page { display: none; animation: pageIn 0.7s cubic-bezier(.23,1.2,.32,1) both; }
+  .page.active { display: block; }
+
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateX(40px) scale(0.97); }
+    to   { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  /* Final page */
+  .final-page {
+    text-align: center;
+  }
+
+  .final-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-style: italic;
+    color: #c2185b;
+    margin-bottom: 8px;
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { text-shadow: 0 0 20px #e91e8c66; }
+    50% { text-shadow: 0 0 40px #e91e8caa, 0 0 80px #e91e8c44; }
+  }
+
+  .final-sub {
+    font-size: 1.05rem;
+    color: #b5395f;
+    margin-bottom: 28px;
+    font-style: italic;
+    letter-spacing: 1px;
+  }
+
+  /* Photo */
+  .photo-frame {
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    margin: 0 auto 24px;
+    border: 5px solid #e91e8c;
+    box-shadow:
+      0 0 0 8px #f48fb144,
+      0 0 0 16px #fce4ec,
+      0 8px 40px rgba(194,24,91,0.35);
+    overflow: hidden;
+    animation: photoGlow 2.5s ease infinite;
+    background: linear-gradient(135deg, #f48fb1, #e91e8c);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+  }
+
+  .photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @keyframes photoGlow {
+    0%, 100% { box-shadow: 0 0 0 8px #f48fb155, 0 0 0 16px #fce4ec, 0 8px 40px rgba(194,24,91,0.35); }
+    50% { box-shadow: 0 0 0 12px #e91e8c44, 0 0 0 24px #fce4ec, 0 12px 60px rgba(194,24,91,0.5); }
+  }
+
+  .song-section {
+    background: linear-gradient(135deg, #fce4ec, #fff0f5);
+    border: 1.5px solid #f48fb1;
+    border-radius: 20px;
+    padding: 20px;
+    margin-top: 20px;
+  }
+
+  .song-label {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: #c2185b;
+    font-size: 1rem;
+    margin-bottom: 12px;
+  }
+
+  audio {
+    width: 100%;
+    accent-color: #e91e8c;
+    border-radius: 30px;
+  }
+
+  /* Confetti burst */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confettiFall 1.8s ease forwards;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg) scale(0.3); opacity: 0; }
+  }
+
+  /* Sparkle answer feedback */
+  .feedback {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    font-size: 5rem;
+    z-index: 999;
+    pointer-events: none;
+    animation: feedbackPop 0.7s cubic-bezier(.23,1.6,.32,1) forwards;
+  }
+
+  @keyframes feedbackPop {
+    0%   { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+    60%  { transform: translate(-50%, -60%) scale(1.3); opacity: 1; }
+    100% { transform: translate(-50%, -80%) scale(0.8); opacity: 0; }
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #f48fb1, transparent);
+    margin: 24px 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating petals -->
+<div id="petals"></div>
+
+<!-- Main scene -->
+<div class="scene">
+  <div class="card" id="mainCard">
+
+    <!-- Question 1 -->
+    <div class="page active" id="page1">
+      <div class="roses-top">🌸🌹🌸</div>
+      <div class="progress" id="progress1">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+      <div class="question-number">✦ Question 1 of 5 ✦</div>
+      <div class="question-text">"Do you love me...?"</div>
+      <div class="divider"></div>
+      <button class="answer-btn" onclick="nextPage(1)">
+        <span class="btn-icon">💕</span> Yes, of course I do! 💕
+      </button>
+    </div>
+
+    <!-- Question 2 -->
+    <div class="page" id="page2">
+      <div class="roses-top">🌹✨🌹</div>
+      <div class="progress" id="progress2">
+        <div class="dot done"></div>
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+      <div class="question-number">✦ Question 2 of 5 ✦</div>
+      <div class="question-text">"Guess... who is the most beautiful moon in the whole world?"</div>
+      <div class="divider"></div>
+      <button class="answer-btn" onclick="nextPage(2)">
+        <span class="btn-icon">🌙</span> It's me, of course! 🌙
+      </button>
+    </div>
+
+    <!-- Question 3 -->
+    <div class="page" id="page3">
+      <div class="roses-top">💐🌸💐</div>
+      <div class="progress" id="progress3">
+        <div class="dot done"></div>
+        <div class="dot done"></div>
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+      <div class="question-number">✦ Question 3 of 5 ✦</div>
+      <div class="question-text">"Guess... who loves you the most in this whole world?"</div>
+      <div class="divider"></div>
+      <button class="answer-btn" onclick="nextPage(3)">
+        <span class="btn-icon">💖</span> AbdulRahman 💖
+      </button>
+    </div>
+
+    <!-- Question 4 -->
+    <div class="page" id="page4">
+      <div class="roses-top">🌺🌹🌺</div>
+      <div class="progress" id="progress4">
+        <div class="dot done"></div>
+        <div class="dot done"></div>
+        <div class="dot done"></div>
+        <div class="dot active"></div>
+        <div class="dot"></div>
+      </div>
+      <div class="question-number">✦ Question 4 of 5 ✦</div>
+      <div class="question-text">"Pleeease... can you smile and be happy for me? 🥺"</div>
+      <div class="divider"></div>
+      <button class="answer-btn" onclick="nextPage(4)">
+        <span class="btn-icon">😊</span> Yes, always for you! 😊
+      </button>
+    </div>
+
+    <!-- Question 5 -->
+    <div class="page" id="page5">
+      <div class="roses-top">🎵🌹🎵</div>
+      <div class="progress" id="progress5">
+        <div class="dot done"></div>
+        <div class="dot done"></div>
+        <div class="dot done"></div>
+        <div class="dot done"></div>
+        <div class="dot active"></div>
+      </div>
+      <div class="question-number">✦ Question 5 of 5 ✦</div>
+      <div class="question-text">"Can you listen to this song I made just for you... all the way to the end? 🎶"</div>
+      <div class="divider"></div>
+      <button class="answer-btn" onclick="nextPage(5)">
+        <span class="btn-icon">🎵</span> Of course, my love! 🎵
+      </button>
+    </div>
+
+    <!-- Final Page -->
+    <div class="page final-page" id="pageFinal">
+      <div class="roses-top" style="font-size:2rem;letter-spacing:4px">🌹💕🌹💕🌹</div>
+
+      <div class="final-title">You're my everything 💕</div>
+      <div class="final-sub">AbdulRahman loves you more than words can say...</div>
+
+      <div class="divider"></div>
+
+      <!-- PHOTO: Replace 'your-photo.jpg' with your image filename -->
+      <div class="photo-frame" id="photoFrame">
+        <img src="your-photo.jpg" alt="us" onerror="this.parentElement.innerHTML='💑'">
+      </div>
+
+      <div class="song-section">
+        <div class="song-label">🎵 A song just for you, my love... 🎵</div>
+        <!-- SONG: Replace 'your-song.mp3' with your audio file name -->
+        <audio id="loveAudio" controls autoplay loop>
+          <source src="your-song.mp3" type="audio/mpeg">
+          Your browser does not support audio.
+        </audio>
+      </div>
+
+      <div class="divider"></div>
+      <div style="font-family:'Playfair Display',serif;font-style:italic;color:#b5395f;font-size:0.95rem;text-align:center;line-height:1.8;">
+        Every heartbeat reminds me of you...<br>
+        <span style="color:#e91e8c;font-size:1.3rem;">❤️ I love you ❤️</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ── Floating Petals & Hearts ──────────────────────────────────────────
+  const petalsContainer = document.getElementById('petals');
+  const petalColors = [
+    'radial-gradient(ellipse at 40% 30%, #ffb7d5, #e91e8c88)',
+    'radial-gradient(ellipse at 40% 30%, #f8bbd0, #c2185b66)',
+    'radial-gradient(ellipse at 50% 40%, #fce4ec, #f48fb1aa)',
+  ];
+
+  function createPetal() {
+    const el = document.createElement('div');
+    el.className = 'petal';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.top = '-30px';
+    el.style.width = (12 + Math.random() * 14) + 'px';
+    el.style.height = (16 + Math.random() * 16) + 'px';
+    el.style.background = petalColors[Math.floor(Math.random() * petalColors.length)];
+    el.style.animationDuration = (6 + Math.random() * 8) + 's';
+    el.style.animationDelay = (Math.random() * 4) + 's';
+    el.style.transform = `rotate(${Math.random() * 360}deg)`;
+    petalsContainer.appendChild(el);
+    setTimeout(() => el.remove(), 16000);
+  }
+
+  function createHeart() {
+    const el = document.createElement('div');
+    el.className = 'heart-float';
+    el.textContent = ['💕','💖','💗','🌸','✨','💝'][Math.floor(Math.random()*6)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.fontSize = (0.8 + Math.random() * 1.2) + 'rem';
+    el.style.animationDuration = (7 + Math.random() * 9) + 's';
+    el.style.animationDelay = (Math.random() * 3) + 's';
+    petalsContainer.appendChild(el);
+    setTimeout(() => el.remove(), 18000);
+  }
+
+  setInterval(createPetal, 500);
+  setInterval(createHeart, 1200);
+
+  // create initial set
+  for (let i = 0; i < 12; i++) setTimeout(createPetal, i * 200);
+
+  // ── Page Navigation ───────────────────────────────────────────────────
+  let currentPage = 1;
+  const totalPages = 5;
+
+  function nextPage(from) {
+    // Feedback emoji burst
+    showFeedback(['💕','💖','🌹','✨','💗'][from - 1]);
+
+    // Confetti!
+    burst();
+
+    // Short delay then switch page
+    setTimeout(() => {
+      const curr = document.getElementById(from === totalPages ? 'page' + from : 'page' + from);
+      curr.classList.remove('active');
+
+      const nextId = from < totalPages ? 'page' + (from + 1) : 'pageFinal';
+      const next = document.getElementById(nextId);
+      next.classList.add('active');
+
+      if (nextId === 'pageFinal') {
+        // Try playing audio
+        const audio = document.getElementById('loveAudio');
+        audio.play().catch(() => {});
+        // Extra confetti rain
+        for (let i = 0; i < 4; i++) setTimeout(burst, i * 300);
+      }
+    }, 420);
+  }
+
+  // ── Emoji Feedback Pop ────────────────────────────────────────────────
+  function showFeedback(emoji) {
+    const el = document.createElement('div');
+    el.className = 'feedback';
+    el.textContent = emoji;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 800);
+  }
+
+  // ── Confetti Burst ────────────────────────────────────────────────────
+  const confettiColors = ['#e91e8c','#f48fb1','#f5c842','#ff80ab','#c2185b','#fff0f5','#ff4081'];
+
+  function burst() {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+
+    for (let i = 0; i < 28; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      const size = 6 + Math.random() * 10;
+      el.style.width = size + 'px';
+      el.style.height = size + 'px';
+      el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      el.style.background = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+      el.style.left = (cx + (Math.random() - 0.5) * 300) + 'px';
+      el.style.top = (cy + (Math.random() - 0.5) * 200) + 'px';
+      el.style.animationDuration = (1.2 + Math.random() * 1) + 's';
+      el.style.animationDelay = (Math.random() * 0.3) + 's';
+      el.style.transform = `translateX(${(Math.random()-0.5)*200}px)`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+  }
+
+  // Initial gentle burst on load
+  setTimeout(() => burst(), 1000);
+</script>
+</body>
+</html>
